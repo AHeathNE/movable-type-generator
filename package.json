@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Make printable movable type from a font file, in the browser.",
+  "description": "Make movable type, spacing and illustration blocks, in the browser.",
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8642 --bind 127.0.0.1",
