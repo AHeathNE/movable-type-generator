@@ -86,3 +86,8 @@ Measure the sorts with calipers and enter the differences under
 
 Each library's license is beside it in `vendor/`. Check that your own font's
 license allows making physical type from it.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The files in `vendor/` and `fonts/` keep their own
+licenses, listed above.

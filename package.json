@@ -2,6 +2,7 @@
   "name": "movable-type-generator",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Make printable movable type from a font file, in the browser.",
   "type": "module",
   "scripts": {
