@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movable Type Generator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Movable Type Generator</h1>
+    <p>Turn a font file into printable type. Your font stays on your computer.</p>
+  </header>
+
+  <main>
+    <form id="controls" autocomplete="off">
+      <fieldset>
+        <legend>Font</legend>
+        <input type="file" id="fontFile" accept=".ttf,.otf,.woff" aria-label="Font file">
+        <p class="note" id="fontName">Loading sample font…</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Size</legend>
+        <label>Point size
+          <input type="number" id="points" value="48" min="4" max="288" step="1" list="sizes">
+        </label>
+        <datalist id="sizes"></datalist>
+        <div class="chips" id="sizeChips"></div>
+        <p class="note" id="sizeNote"></p>
+        <p class="warn" id="sizeWarn" hidden></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Quantity</legend>
+        <label>Make
+          <select id="mode">
+            <option value="each">the same number of each</option>
+            <option value="english">an English-language fount</option>
+            <option value="text">just enough to set my text</option>
+          </select>
+        </label>
+        <label data-mode="each">Of each <input type="number" id="each" value="1" min="0" max="500"></label>
+        <label data-mode="english">Capital A <input type="number" id="capitals" value="5" min="0" max="500"></label>
+        <label data-mode="english">Lowercase a <input type="number" id="lowercase" value="15" min="0" max="500"></label>
+        <label data-mode="text" class="stack">Text to set
+          <textarea id="text" rows="4">The quick brown fox jumps over the lazy dog.</textarea>
+        </label>
+      </fieldset>
+
+      <fieldset id="characters">
+        <legend>Characters</legend>
+        <label class="check"><input type="checkbox" value="upper" checked> Capitals</label>
+        <label class="check"><input type="checkbox" value="lower" checked> Lowercase</label>
+        <label class="check"><input type="checkbox" value="figures" checked> Figures</label>
+        <label class="check"><input type="checkbox" value="points" checked> Punctuation</label>
+        <label class="check"><input type="checkbox" value="ligatures"> Ligatures ﬀ ﬁ ﬂ ﬃ ﬄ</label>
+        <label class="stack">Also <input type="text" id="extra" placeholder="é ñ £ …"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Printer</legend>
+        <label>Type
+          <select id="printer">
+            <option value="fdm04">Filament, 0.4 mm nozzle</option>
+            <option value="fdm02">Filament, 0.2 mm nozzle</option>
+            <option value="resin">Resin</option>
+          </select>
+        </label>
+        <label>Thinnest line (mm) <input type="number" id="minFeature" step="0.05" min="0" max="2"></label>
+        <label>Bed width (mm) <input type="number" id="bedX" min="30" max="1000"></label>
+        <label>Bed depth (mm) <input type="number" id="bedY" min="30" max="1000"></label>
+        <details>
+          <summary>Corrections after measuring a test print</summary>
+          <p class="note">Negative makes the sort smaller.</p>
+          <label>Set width (mm) <input type="number" id="adjustWidth" value="0" step="0.01" min="-1" max="1"></label>
+          <label>Body (mm) <input type="number" id="adjustBody" value="0" step="0.01" min="-1" max="1"></label>
+          <label>Height (mm) <input type="number" id="adjustHeight" value="0" step="0.01" min="-1" max="1"></label>
+        </details>
+      </fieldset>
+
+      <fieldset>
+        <legend>Shape</legend>
+        <details>
+          <summary>Dimensions and fit</summary>
+          <label>Type height (inches) <input type="number" id="typeHigh" value="0.918" step="0.001" min="0.25" max="1.5"></label>
+          <label>Face depth (mm) <input type="number" id="relief" value="1.5" step="0.1" min="0.3" max="4"></label>
+          <label>Side slope (degrees) <input type="number" id="draft" value="15" step="1" min="0" max="40"></label>
+          <label>Foot bevel (mm) <input type="number" id="footChamfer" value="0.4" step="0.1" min="0" max="1.5"></label>
+          <label class="check"><input type="checkbox" id="nick" checked> Nick</label>
+          <label>Letter size (%) <input type="number" id="letterScale" step="0.01" min="20" max="150" placeholder="auto"></label>
+          <label>Baseline shift (mm) <input type="number" id="baselineShift" value="0" step="0.05" min="-20" max="20"></label>
+          <div class="buttons">
+            <button type="button" id="fit">Fit all characters</button>
+            <button type="button" id="unfit">Reset</button>
+          </div>
+        </details>
+      </fieldset>
+    </form>
+
+    <div id="work">
+      <p class="error" id="error" role="alert" hidden></p>
+
+      <section>
+        <h2>Proof</h2>
+        <input type="text" id="proofText" value="Hamburgefonstiv 123" aria-label="Proof text">
+        <canvas id="proof"></canvas>
+        <p class="note">Set solid, with no kerning, as metal spacing would give.</p>
+      </section>
+
+      <section class="inspect">
+        <div>
+          <h2>Sort <span id="selectedName"></span></h2>
+          <div id="view3d"></div>
+        </div>
+        <div>
+          <h2>Face</h2>
+          <canvas id="face"></canvas>
+          <p class="note" id="selectedNote"></p>
+        </div>
+      </section>
+
+      <section>
+        <div class="bar">
+          <h2>Sorts</h2>
+          <label class="check"><input type="checkbox" id="mirrored"> Show mirrored, as cut</label>
+        </div>
+        <p class="note" id="status" aria-live="polite"></p>
+        <ul class="warn" id="warnings"></ul>
+        <div id="grid"></div>
+      </section>
+
+      <div class="download">
+        <span id="summary"></span>
+        <button type="button" id="download" disabled>Download STL files</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
